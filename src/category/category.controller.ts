@@ -17,11 +17,11 @@ import { RolesGuard } from 'src/auth/guard/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from 'src/generated/prisma/enums';
 
-@Controller('admin/categories')
+@Controller('categories')
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
-  @Post()
+  @Post("admin")
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   createCategory(@Body() dto: CreateCategoryDto) {
@@ -33,12 +33,12 @@ export class CategoryController {
     return this.categoryService.findAllCategories();
   }
 
-  @Get('slug')
+  @Get(':slug')
   findOneCategory(@Param('slug') slug: string) {
     return this.categoryService.findOneCategory(slug);
   }
 
-  @Patch(':id')
+  @Patch('admin/:id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   updateCategory(
@@ -50,7 +50,7 @@ export class CategoryController {
 
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  @Delete(':id')
+  @Delete('admin/:id')
   deleteCategory(@Param('id') id: number) {
     return this.categoryService.deleteCategory(id);
   }
