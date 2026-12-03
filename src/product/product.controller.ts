@@ -8,6 +8,7 @@ import {
   Delete,
   ParseIntPipe,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -29,8 +30,23 @@ export class ProductController {
   }
 
   @Get()
-  findAllProducts() {
-    return this.productService.findAllProducts();
+  findAllProducts(
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+    @Query('search') search?: string,
+    @Query('categoryId', new ParseIntPipe({ optional: true }))
+    categoryId?: number,
+    @Query('minPrice', new ParseIntPipe({ optional: true })) minPrice?: number,
+    @Query('maxPrice', new ParseIntPipe({ optional: true })) maxPrice?: number,
+  ) {
+    return this.productService.findAllProducts(
+      Number(page),
+      Number(limit),
+      search,
+      categoryId,
+      minPrice,
+      maxPrice,
+    );
   }
 
   @Get(':productId')

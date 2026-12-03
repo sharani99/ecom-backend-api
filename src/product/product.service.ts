@@ -62,8 +62,37 @@ export class ProductService {
     return product;
   }
 
-  async findAllProducts() {
+  async findAllProducts(
+    page: number,
+    limit: number,
+    search?: string,
+    categoryId?: number,
+    minPrice?: number,
+    maxPrice?: number,
+  ) {
+    const where = {
+      ...(search !== undefined && {
+        slug: {
+          contains: search,
+          mode: 'insensitive' as const,
+        },
+      }),
+      ...(categoryId !== undefined && { categoryId }),
+
+      ...(minPrice !== undefined || maxPrice !== undefined
+        ? {
+            basePrice: {
+              ...(minPrice !== undefined && { gte: minPrice }),
+              ...(maxPrice !== undefined && { lte: maxPrice }),
+            },
+          }
+        : {}),
+    };
+
     const products = await this.prisma.product.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
       include: {
         category: true,
       },
@@ -71,7 +100,14 @@ export class ProductService {
         createdAt: 'desc',
       },
     });
-    return products;
+
+    const total = await this.prisma.product.count({
+      where,
+    });
+
+    const totalPages = Math.ceil(total / limit);
+
+    return { products, total, page, limit, totalPages };
   }
 
   async findOneProduct(productId: number) {
@@ -184,6 +220,6 @@ export class ProductService {
       },
     });
 
-    return {message:"ürün başarıyla silindi"}
+    return { message: 'ürün başarıyla silindi' };
   }
 }
